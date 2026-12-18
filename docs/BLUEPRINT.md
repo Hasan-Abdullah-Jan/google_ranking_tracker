@@ -63,7 +63,7 @@ app/
   (auth)/       login/ · signup/ · auth/callback/route.ts
   (app)/        layout.tsx  (sidebar, site switcher, date range, freshness badge)
                 onboarding/ · billing/ · settings/
-                [siteId]/overview · keywords · opportunities · audit · reports · competitors · ai-visibility
+                sites/[siteId]/overview · keywords · opportunities · audit · reports · competitors · ai-visibility
   api/google/connect/route.ts     → redirect to Google consent (state cookie)
   api/google/callback/route.ts    → exchange code, encrypt + store refresh token
   api/jobs/run/route.ts           → queue worker (Bearer CRON_SECRET)

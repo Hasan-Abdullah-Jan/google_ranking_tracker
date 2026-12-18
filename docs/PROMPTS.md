@@ -24,7 +24,10 @@ Non-negotiable rules:
 - When you finish, list what you did, how to verify it, and anything left undone.
 ```
 
-### Prompt 1: Scaffold and design system
+### Prompt 1: Scaffold and design system ✅ done
+Built with Next.js 16 (Cache Components + Partial Prefetching on). The shell runs on deterministic demo data
+(`lib/demo/data.ts`) until Prompts 3–6 replace it with real data. Pages that read params/searchParams render inside
+`<Suspense>`, which Cache Components requires.
 ```
 Task: scaffold the app in the repo root, keeping the existing docs/ and supabase/ folders.
 - create-next-app (TS, Tailwind, App Router, ESLint), shadcn/ui, lucide-react, Recharts, zod, Vitest, Playwright.
@@ -83,7 +86,7 @@ unit tests cover the date windows, top-N selection and brand matching.
 
 ### Prompt 5: Overview dashboard
 ```
-Task: build [siteId]/overview, §6 and §10.
+Task: build sites/[siteId]/overview, §6 and §10.
 - KPIs from rpc('get_overview'). The range ends at websites.latest_data_date, not today. Compare with the previous
   period or the same period last year (toggle).
 - TrendChart from search_performance: metric toggle, previous-period overlay, provisional days dashed.
@@ -95,7 +98,7 @@ Done when: for the same 28-day range, clicks, impressions, CTR and position matc
 
 ### Prompt 6: Keywords
 ```
-Task: build [siteId]/keywords, §10.
+Task: build sites/[siteId]/keywords, §10.
 - Queries tab: server-side paging through rpc('get_keywords'), sorting, search, filters (tracked,
   branded/non-branded, position buckets), a 28-day sparkline per row, and a ★ toggle that updates keywords.is_tracked
   directly through RLS and enforces plans.trackedKeywords in a server action.
@@ -115,7 +118,7 @@ Task: build the audit, §8.
 - lib/audit/rules.ts: every check in the §8 table, each with severity, whyItMatters and howToFix text; test each
   against HTML fixtures.
 - lib/audit/score.ts per §8. pagespeed job (PSI mobile) for the homepage + top 5 pages; inspect_urls job.
-- [siteId]/audit page per §10 and a Re-run button (rate-limited to 1/hour).
+- sites/[siteId]/audit page per §10 and a Re-run button (rate-limited to 1/hour).
 Done when: auditing merjaanglobal.com finishes, shows a score, grouped issues and fixes, and the SSRF tests pass.
 ```
 
@@ -127,7 +130,7 @@ Task: build §7.
   Data comes from the DB, plus one live [query,page] 28-day GSC request for cannibalization.
 - recommendations job: upsert by fingerprint, auto-resolve items that no longer trigger (status done, "Fixed ✓"),
   respect the 90-day dismiss window, cap at 20 open, and run after the backfill and weekly.
-- [siteId]/opportunities page and the Overview top-3 widget. Free plan: show 3 and blur the rest with their summed
+- sites/[siteId]/opportunities page and the Overview top-3 widget. Free plan: show 3 and blur the rest with their summed
   impact plus an upgrade CTA.
 Done when: each rule has fixture tests, and merjaanglobal.com shows ranked opportunities with ≈ impact.
 ```
@@ -141,7 +144,7 @@ Task: build the weekly_report job.
 - Pro and Agency: also generate a PDF with @react-pdf/renderer and store it in Supabase Storage (private bucket,
   signed URLs); record it in reports. Agency: logo and colours (white-label).
 - Alert in the email when clicks are down ≥25% week over week.
-- [siteId]/reports page: list, preview, download.
+- sites/[siteId]/reports page: list, preview, download.
 Done when: running the job by hand delivers a good-looking email for merjaanglobal.com.
 ```
 

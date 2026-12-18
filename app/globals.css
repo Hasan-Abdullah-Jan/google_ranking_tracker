@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `.dark` class set by next-themes on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Components use the semantic names (bg-card, text-muted-foreground, text-good ...),
+ * never raw colours, so light and dark are each chosen deliberately here in one place.
+ * Neutrals and chart values follow the dataviz reference chrome; the brand accent is indigo.
+ */
+:root {
+  color-scheme: light;
+  --background: #f9f9f9;            /* page plane */
+  --foreground: #191919;            /* primary ink */
+  --card: #ffffff;                  /* card + chart surface */
+  --card-foreground: #191919;
+  --popover: #ffffff;
+  --popover-foreground: #191919;
+  --muted: #f1f1f1;
+  --muted-foreground: #666666;      /* secondary ink */
+  --accent: #f1f1f4;                /* hover wash */
+  --accent-foreground: #191919;
+  --border: #e7e7e7;                /* hairline */
+  --input: #dcdcdc;
+  --ring: #6366f1;
+  --primary: #4f46e5;               /* indigo-600 */
+  --primary-foreground: #ffffff;
+  --primary-soft: #eef2ff;
+  --primary-soft-foreground: #3730a3;
+  --sidebar: #ffffff;
+
+  /* Deltas & status text: arrow + label always accompany colour. Both pass 4.5:1 on cards. */
+  --good: #006c10;
+  --good-soft: #e8f5ea;
+  --bad: #c42b2c;
+  --bad-soft: #fdecec;
+  --warning: #fbb315;
+
+  /* Charts: series-1 is the validated blue slot; the comparison line uses recessive grey. */
+  --chart-1: #257de0;
+  --chart-1-soft: rgba(37, 125, 224, 0.10);
+  --chart-compare: #a3a3a3;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b0b0b;
+  --foreground: #efefef;
+  --card: #191919;
+  --card-foreground: #efefef;
+  --popover: #1f1f1f;
+  --popover-foreground: #efefef;
+  --muted: #232323;
+  --muted-foreground: #9c9c9c;
+  --accent: #262629;
+  --accent-foreground: #efefef;
+  --border: #2c2c2c;
+  --input: #3a3a3a;
+  --ring: #818cf8;
+  --primary: #5d5ff0;               /* brighter indigo for dark surfaces; white text 4.8:1 */
+  --primary-foreground: #ffffff;
+  --primary-soft: #1e1b4b;
+  --primary-soft-foreground: #c7d2fe;
+  --sidebar: #121212;
+
+  --good: #53c556;
+  --good-soft: rgba(83, 197, 86, 0.12);
+  --bad: #f07374;
+  --bad-soft: rgba(240, 115, 116, 0.12);
+  --warning: #fbb315;
+
+  --chart-1: #338ced;
+  --chart-1-soft: rgba(51, 140, 237, 0.14);
+  --chart-compare: #6b6b6b;
+  --chart-grid: #303030;
+  --chart-axis: #474747;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warning: var(--warning);
+  --color-chart-1: var(--chart-1);
+  --color-chart-compare: var(--chart-compare);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-in: fade-in 150ms ease-out;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Aligned numeric columns (tables, axis ticks) use tabular figures; hero numbers stay proportional. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
