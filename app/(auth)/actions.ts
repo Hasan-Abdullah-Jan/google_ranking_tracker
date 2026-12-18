@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireSupabasePublicEnv } from "@/lib/env";
+import { requireSupabasePublicEnv, supabasePublicEnv } from "@/lib/env";
 import { NEXT_COOKIE, safeNext } from "@/lib/auth-paths";
 import { homePathFor } from "@/lib/home-path";
 import { appOrigin } from "@/lib/origin";
@@ -25,7 +25,10 @@ const emailSchema = z.object({
 });
 
 /** Sends a sign-in email with both a one-click link and a 6-digit code. */
+const NOT_CONFIGURED = "Sign-in isn't switched on for this site yet. Please try again later.";
+
 export async function sendMagicLink(_prev: EmailStepState, formData: FormData): Promise<EmailStepState> {
+  if (!supabasePublicEnv()) return { status: "error", message: NOT_CONFIGURED };
   const parsed = emailSchema.safeParse({
     email: formData.get("email"),
     mode: formData.get("mode"),
@@ -77,6 +80,7 @@ const codeSchema = z.object({
 
 /** Signs in with the code from the email: works even when the link opens in another browser or app. */
 export async function verifyCode(_prev: CodeStepState, formData: FormData): Promise<CodeStepState> {
+  if (!supabasePublicEnv()) return { status: "error", message: NOT_CONFIGURED };
   const parsed = codeSchema.safeParse({
     email: formData.get("email"),
     token: String(formData.get("token") ?? "").replace(/\s/g, ""),
@@ -92,6 +96,7 @@ export async function verifyCode(_prev: CodeStepState, formData: FormData): Prom
 
 /** Google here only signs you in (name and email). Search Console access is asked for separately, in onboarding. */
 export async function signInWithGoogle(formData: FormData): Promise<void> {
+  if (!supabasePublicEnv()) redirect("/login?error=google_unavailable");
   const next = safeNext(String(formData.get("next") ?? ""));
   if (!(await googleProviderEnabled())) redirect("/login?error=google_unavailable");
 
@@ -105,6 +110,7 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  if (!supabasePublicEnv()) redirect("/");
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");

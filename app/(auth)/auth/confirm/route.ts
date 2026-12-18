@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
+import { supabasePublicEnv } from "@/lib/env";
 import { NEXT_COOKIE, safeNext } from "@/lib/auth-paths";
 import { homePathFor } from "@/lib/home-path";
 import { createClient } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function GET(request: NextRequest) {
   if (!tokenHash || !type || !EMAIL_TYPES.includes(type)) {
     return NextResponse.redirect(new URL("/login?error=link_invalid", request.url));
   }
+  if (!supabasePublicEnv()) return NextResponse.redirect(new URL("/login?error=link_invalid", request.url));
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
   if (error) return NextResponse.redirect(new URL("/login?error=link_expired", request.url));
