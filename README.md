@@ -5,23 +5,33 @@ Simple, AI-assisted SEO monitoring: connect Google Search Console and get a clea
 
 ## Plan
 1. **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: the build plan (architecture, data model, Google integration, sync engine, opportunity engine, UX, security, costs, milestones).
-2. **[docs/PROMPTS.md](docs/PROMPTS.md)**: AI coding prompts to run in order (Prompt 1 is done).
+2. **[docs/PROMPTS.md](docs/PROMPTS.md)**: AI coding prompts to run in order (Prompts 1–2 are done).
 3. **[supabase/](supabase)**: tested database schema, scheduler and DB tests.
 4. **[.env.example](.env.example)**: every setting and where it comes from.
 
 ## Run it
-Requires Node 22+.
+Requires Node 22+, and Docker for the local Supabase stack.
 ```bash
 npm install
+npx supabase start          # local Postgres + Auth + Mailpit; applies supabase/migrations
+npx supabase status         # copy the API URL, publishable key and secret key into .env.local
 npm run dev
 ```
-Open http://localhost:3000/demo to see the dashboard on demo data.
+`.env.local` needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (see `.env.example`).
+Sign-in emails land in Mailpit at http://127.0.0.1:54324. Without Supabase configured, the landing page and the demo
+(http://localhost:3000/demo) still work and everyone is treated as signed out.
+
+After changing the schema, regenerate the types:
+```bash
+npx supabase gen types typescript --local > lib/supabase/database.types.ts
+```
 
 ## Check it
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build
 ```
-End-to-end tests (Playwright, desktop 1440px and mobile 375px) run against the production build:
+End-to-end tests (Playwright, desktop 1440px and mobile 375px) run against the production build. The sign-in tests
+run when `.env.local` points at the local Supabase stack, and are skipped otherwise:
 ```bash
 npx playwright install chromium   # first time only
 npm run build && npm run test:e2e
@@ -36,6 +46,29 @@ psql "$TEST_DB_URL" -q -o /dev/null -v ON_ERROR_STOP=1 \
 ```
 Use a throwaway Postgres 15+ database, never production.
 
+## Go live: Supabase Auth and Vercel
+1. **Supabase project** (supabase.com → New project). Run `npx supabase link --project-ref <ref>` then `npx supabase db push`
+   to apply the migrations. Copy the project URL, publishable key and secret key from Project Settings → API Keys.
+2. **Auth → URL Configuration:** Site URL = your production URL (e.g. `https://simplerank.vercel.app`). Add redirect URLs
+   `https://<your-domain>/**` and, for preview deployments, `https://*-<your-team>.vercel.app/**`.
+3. **Auth → Email Templates:** paste `supabase/templates/magic-link.html` into *Magic Link* and
+   `supabase/templates/confirmation.html` into *Confirm signup*. They link to `/auth/confirm?token_hash=…`, which works
+   even when the email opens in another browser, and show a 6-digit code as a fallback.
+4. **Custom SMTP (required for real users):** Supabase's built-in email sender allows only a few emails per hour and is
+   meant for testing. Add Resend (or any SMTP provider) in Auth → SMTP Settings, then raise the email rate limit.
+5. **Google sign-in (optional):** Auth → Providers → Google, using an OAuth client whose authorized redirect URI is
+   `https://<project-ref>.supabase.co/auth/v1/callback`. Request only the basic profile scopes; Search Console access is
+   asked for separately in onboarding (Prompt 3). While Google is off, the button shows a friendly "use email" message.
+   Locally: set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`/`_SECRET` and flip `auth.external.google.enabled` in `supabase/config.jsonc`.
+6. **Vercel:** import the repo, add the env vars from `.env.example` (at least the three Supabase ones and
+   `NEXT_PUBLIC_APP_URL`), deploy, and sign up on the production URL. You should land on `/onboarding`.
+7. **Before launch:** replace every `[bracketed]` value in `lib/site-config.ts` (legal name, contact emails, jurisdiction)
+   and have a lawyer review `/privacy` and `/terms`.
+
 ## Project notes
 - **Next.js 16 with Cache Components.** Anything that reads `params`, `searchParams`, cookies or the clock must render inside `<Suspense>`. Read `AGENTS.md` and the docs bundled in `node_modules/next/dist/docs/` before changing routing or data fetching.
 - **Design tokens** live in `app/globals.css` (light and dark chosen separately; text colours checked for WCAG AA). Components use semantic classes such as `bg-card`, `text-good` and `text-muted-foreground`, never raw colours.
+- **Auth.** `proxy.ts` refreshes the Supabase session on every request and does the optimistic redirect (signed out →
+  `/login?next=…`; signed in on `/login` → home). That is only a first gate: pages call `requireUser()` from
+  `lib/auth.ts`, and Row Level Security guards every row. `/app` sends a user to their first site or `/onboarding`.
+- **Plans** come only from `lib/plans.ts`; pricing pages and Billing derive their feature lists from the limits there.

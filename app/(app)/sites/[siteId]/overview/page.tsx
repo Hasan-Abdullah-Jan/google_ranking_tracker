@@ -12,6 +12,7 @@ import { getDailyPerformance, getKeywords, getOpportunities } from "@/lib/demo/d
 import { formatNumber } from "@/lib/format";
 import { summarize } from "@/lib/metrics";
 import { loadSitePage } from "@/lib/site-page";
+import { SyncPending } from "@/components/sync-pending";
 
 export const metadata = { title: "Overview" };
 
@@ -34,7 +35,16 @@ export default function OverviewPage(props: PageProps<"/sites/[siteId]/overview"
 
 // Demo data until Prompt 5 swaps in rpc('get_overview') and search_performance.
 async function Overview(props: PageProps<"/sites/[siteId]/overview">) {
-  const { site, range, preset } = await loadSitePage(props);
+  const page = await loadSitePage(props);
+  if (!page.ready) {
+    return (
+      <>
+        <PageHeader title="Overview" description={`How ${page.site.domain} performs on Google search.`} />
+        <SyncPending site={page.site} />
+      </>
+    );
+  }
+  const { site, range, preset } = page;
   const current = getDailyPerformance(site, range.start, range.end);
   const previousRows = getDailyPerformance(site, range.prevStart, range.prevEnd);
   // Only compare against a complete previous period; a partial one would show fake changes.

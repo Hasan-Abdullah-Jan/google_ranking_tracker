@@ -1,19 +1,29 @@
-import Link from "next/link";
-import { Logo } from "@/components/app-shell/logo";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Suspense } from "react";
+import { AuthForm } from "@/components/auth/auth-form";
+import { AuthCard, AuthFormSkeleton, TextLink } from "@/components/auth/auth-card";
 
 export const metadata = { title: "Sign in" };
 
-export default function Page() {
+export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4">
-      <Card className="w-full max-w-sm p-6 text-center">
-        <Logo className="justify-center" />
-        <h1 className="mt-6 text-xl font-semibold tracking-tight">Sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Accounts are coming soon. Meanwhile, explore the live demo.</p>
-        <Button asChild className="mt-6 w-full"><Link href="/demo">Open the demo</Link></Button>
-      </Card>
-    </main>
+    <AuthCard
+      title="Sign in to SimpleRank"
+      description="No password needed. We'll email you a link and a code."
+      footer={
+        <>
+          New here? <TextLink href="/signup">Create a free account</TextLink>
+        </>
+      }
+    >
+      <Suspense fallback={<AuthFormSkeleton />}>
+        <LoginForm searchParams={props.searchParams} />
+      </Suspense>
+    </AuthCard>
   );
+}
+
+async function LoginForm({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  return <AuthForm mode="login" next={one(sp.next)} error={one(sp.error)} />;
 }

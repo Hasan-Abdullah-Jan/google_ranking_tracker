@@ -13,10 +13,12 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+  // `/app` is a redirecting route handler, so it needs a full page load rather than a client navigation.
+  const Anchor = href.startsWith("/app") ? "a" : Link;
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+    <Anchor href={href} className={cn("inline-flex items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       <LogoMark />
       <span className="text-[15px]">SimpleRank</span>
-    </Link>
+    </Anchor>
   );
 }

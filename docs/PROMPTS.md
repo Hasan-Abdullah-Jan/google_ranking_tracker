@@ -40,7 +40,12 @@ Task: scaffold the app in the repo root, keeping the existing docs/ and supabase
 Done when: `npm run build` and `npm test` pass and the layout looks polished in both themes at 375 px and 1440 px.
 ```
 
-### Prompt 2: Supabase, auth and landing page
+### Prompt 2: Supabase, auth and landing page ✅ done
+Email sign-in sends one email with a link (`/auth/confirm?token_hash=…`, works across browsers) and a 6-digit code.
+`/login` never creates accounts; `/signup` does. `proxy.ts` gates routes, pages re-check with `requireUser()`, and
+`/app` routes a user to their first site or `/onboarding`. Real sites show "first sync pending" until Prompt 5.
+Verified locally against `supabase start` (Playwright: sign-up → `/onboarding`, link sign-in, sign-out, route guards).
+The "on the Vercel URL" check needs a Supabase project and Vercel env vars (README → Go live).
 ```
 Task: wire up Supabase and authentication, and build the public pages.
 - Add lib/supabase/{server,browser,admin}.ts using @supabase/ssr, plus session refresh in middleware/proxy

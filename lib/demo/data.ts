@@ -7,19 +7,12 @@
 import { addDays, daysBetween } from "@/lib/dates";
 import type { DailyRow } from "@/lib/metrics";
 
-export type Site = {
-  id: string;
-  name: string;
-  domain: string;
-  /** Newest date with any Search Console data. */
-  latestDataDate: string;
-  /** Newest date with finalized data; later days are provisional. */
-  finalDataDate: string;
-  lastSyncedAt: string;
-  isDemo: boolean;
-};
+import type { Site } from "@/lib/site-types";
 
-export const DEMO_SITE: Site = {
+/** The demo site always has data, so its dates are never null. */
+export type DemoSite = Site & { latestDataDate: string; finalDataDate: string; lastSyncedAt: string };
+
+export const DEMO_SITE: DemoSite = {
   id: "demo",
   name: "Leaf & Kettle",
   domain: "leafandkettle.example",
@@ -28,15 +21,6 @@ export const DEMO_SITE: Site = {
   lastSyncedAt: "2026-12-18T06:20:00Z",
   isDemo: true,
 };
-
-/** Every site the current user can open. Replaced by a Supabase query in Prompt 3. */
-export function listSites(): Site[] {
-  return [DEMO_SITE];
-}
-
-export function getSite(id: string): Site | null {
-  return listSites().find((s) => s.id === id) ?? null;
-}
 
 /** mulberry32: tiny, fast, deterministic PRNG. */
 function seeded(seed: number) {
@@ -57,7 +41,7 @@ function ctrForPosition(position: number): number {
 
 const HISTORY_DAYS = 16 * 31;
 
-function generateDaily(site: Site): DailyRow[] {
+function generateDaily(site: DemoSite): DailyRow[] {
   const rand = seeded(20261215);
   const first = addDays(site.latestDataDate, -(HISTORY_DAYS - 1));
   const rows: DailyRow[] = [];
@@ -83,7 +67,7 @@ function generateDaily(site: Site): DailyRow[] {
 const dailyCache = new Map<string, DailyRow[]>();
 
 /** Daily site totals for an inclusive date range (dates outside the 16-month history are simply absent). */
-export function getDailyPerformance(site: Site, start: string, end: string): DailyRow[] {
+export function getDailyPerformance(site: DemoSite, start: string, end: string): DailyRow[] {
   let all = dailyCache.get(site.id);
   if (!all) {
     all = generateDaily(site);

@@ -84,7 +84,7 @@ test("no horizontal overflow on key pages", async ({ page }) => {
   }
 });
 
-test("unknown site shows a helpful not-found page", async ({ page }) => {
-  await page.goto("/sites/does-not-exist/overview");
+test("unknown page shows a helpful not-found page", async ({ page }) => {
+  await page.goto("/this-page-does-not-exist");
   await expect(page.getByRole("heading", { name: "We couldn't find that page" })).toBeVisible();
 });

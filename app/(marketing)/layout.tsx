@@ -11,6 +11,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <nav className="flex items-center gap-1">
           <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex"><Link href="/pricing">Pricing</Link></Button>
           <Button variant="ghost" size="sm" asChild><Link href="/login">Sign in</Link></Button>
+          <Button size="sm" asChild><Link href="/signup">Start free</Link></Button>
           <ThemeToggle />
         </nav>
       </header>

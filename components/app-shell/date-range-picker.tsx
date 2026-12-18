@@ -9,13 +9,13 @@ import {
 import { DEFAULT_RANGE, RANGE_PRESETS, formatDate, getPreset, parseRange, resolveRange } from "@/lib/dates";
 
 /** Preset rows, selection marked with a check. The range lives in `?range=` so it survives reloads and sharing. */
-export function DateRangePicker({ latestDataDate }: { latestDataDate: string }) {
+export function DateRangePicker({ latestDataDate }: { latestDataDate: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selected = parseRange(searchParams.get("range"));
   const preset = getPreset(selected);
-  const range = resolveRange(selected, latestDataDate);
+  const range = latestDataDate ? resolveRange(selected, latestDataDate) : null;
 
   function select(id: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -36,10 +36,14 @@ export function DateRangePicker({ latestDataDate }: { latestDataDate: string }) 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="tabular">
-          {formatDate(range.start, { withYear: true })} – {formatDate(range.end, { withYear: true })}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        {range && (
+          <>
+            <DropdownMenuLabel className="tabular">
+              {formatDate(range.start, { withYear: true })} – {formatDate(range.end, { withYear: true })}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuRadioGroup value={selected} onValueChange={select}>
           {RANGE_PRESETS.map((p) => (
             <DropdownMenuRadioItem key={p.id} value={p.id}>

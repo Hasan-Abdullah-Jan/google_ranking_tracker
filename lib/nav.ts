@@ -23,15 +23,22 @@ export const ACCOUNT_NAV: NavItem[] = [
   { scope: "account", href: "/billing", label: "Billing", icon: CreditCard },
 ];
 
-/** Used when the URL has no site in it (e.g. /settings). Becomes "last site visited" once accounts exist. */
-export const FALLBACK_SITE_ID = "demo";
+/** Site sections a `/app?to=` link may open. */
+export function isSiteSegment(segment: string | null | undefined): segment is string {
+  return SITE_NAV.some((item) => item.scope === "site" && item.segment === segment);
+}
 
 export function siteIdFromPath(pathname: string): string | null {
   return /^\/sites\/([^/]+)/.exec(pathname)?.[1] ?? null;
 }
 
-export function hrefFor(item: NavItem, siteId: string, query = ""): string {
+/**
+ * With a site in the URL, site links stay on that site. Without one (e.g. on /settings), they go through
+ * /app, which picks the viewer's first site or sends them to onboarding.
+ */
+export function hrefFor(item: NavItem, siteId: string | null, query = ""): string {
   if (item.scope === "account") return item.href;
+  if (!siteId) return `/app?to=${item.segment}`;
   return `/sites/${encodeURIComponent(siteId)}/${item.segment}${query ? `?${query}` : ""}`;
 }
 

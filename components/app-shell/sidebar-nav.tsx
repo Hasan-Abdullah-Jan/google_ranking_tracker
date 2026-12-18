@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ACCOUNT_NAV, FALLBACK_SITE_ID, SITE_NAV, hrefFor, isActive, siteIdFromPath, type NavItem } from "@/lib/nav";
+import { ACCOUNT_NAV, SITE_NAV, hrefFor, isActive, siteIdFromPath, type NavItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 /** Reads the URL, so it must render inside <Suspense> (Cache Components). */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const siteId = siteIdFromPath(pathname) ?? FALLBACK_SITE_ID;
+  const siteId = siteIdFromPath(pathname);
   // Keep the selected date range while moving between site pages.
   const range = searchParams.get("range");
   const query = range ? new URLSearchParams({ range }).toString() : "";
@@ -19,10 +19,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const link = (item: NavItem) => {
     const active = isActive(item, pathname);
     const Icon = item.icon;
+    const href = hrefFor(item, siteId, query);
+    // `/app?to=` links redirect on the server, so they need a full page load.
+    const Anchor = href.startsWith("/app") ? "a" : Link;
     return (
       <li key={item.label}>
-        <Link
-          href={hrefFor(item, siteId, query)}
+        <Anchor
+          href={href}
           onClick={onNavigate}
           aria-current={active ? "page" : undefined}
           className={cn(
@@ -33,7 +36,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <Icon className="size-4 shrink-0" aria-hidden />
           <span className="truncate">{item.label}</span>
           {item.soon && <Badge variant="outline" className="ml-auto px-1.5 text-[10px]">Soon</Badge>}
-        </Link>
+        </Anchor>
       </li>
     );
   };
