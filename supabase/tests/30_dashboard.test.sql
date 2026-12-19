@@ -50,7 +50,7 @@ select tests.ok('stranger: no movers',
   (select count(*) from get_movers('40000000-0000-0000-0000-000000000000', '2026-12-01', '2026-12-30', '2026-11-01', '2026-11-30')) = 0);
 select tests.ok('stranger: no data start', get_data_start('40000000-0000-0000-0000-000000000000') is null);
 select tests.ok('stranger: no keywords',
-  (select count(*) from get_keywords('40000000-0000-0000-0000-000000000000', '2026-12-01', '2026-12-30')) = 0);
+  (select count(*) from get_keywords('40000000-0000-0000-0000-000000000000', '2026-12-01', '2026-12-30', '2026-11-01', '2026-11-30')) = 0);
 select tests.ok('stranger: no overview',
   (select count(*) from get_overview('40000000-0000-0000-0000-000000000000', '2026-12-01', '2026-12-30')) = 0);
 reset role;

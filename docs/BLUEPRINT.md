@@ -89,7 +89,7 @@ The schema is in `supabase/migrations/20261218000000_init.sql`. Core tables:
 
 Rules:
 - **Every sync is idempotent.** Writes are upserts on natural keys (`(website_id, date)`, `(keyword_id, date)` and so on), so running a sync twice changes nothing.
-- **Browsers only read.** RLS checks ownership through `owns_website()`. The only browser writes are whitelisted columns: tracking a keyword, a recommendation's status, the site name and brand terms, and profile fields. All other writes go through the server with the secret key.
+- **Browsers only read.** RLS checks ownership through `owns_website()`. The only browser writes are whitelisted columns: a recommendation's status, the site name and brand terms, and profile fields. Tracking a keyword goes through a server action, so the plan limit can't be skipped. All other writes go through the server with the secret key.
 - **`google_tokens` has RLS on and no policies.** Only the server can read it, and this is tested.
 - **Retention is per plan.** It is enforced at the end of each `daily_sync`.
 - **Size math:** a query/day row is about 140 B including indexes, so 1,000 queries/day × 365 ≈ **50 MB per site-year**. Supabase Free (500 MB) holds dozens of sites. Move to Pro (8 GB) when paying users arrive.

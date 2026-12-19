@@ -36,7 +36,7 @@ test.describe("overview", () => {
   test.skip(!LOCAL || !FIXTURES || !CRON_SECRET, "Needs local Supabase, GSC_FIXTURES=1 and CRON_SECRET in .env.local");
   test.skip(({ isMobile }) => isMobile, "Desktop only");
 
-  test("KPIs match Search Console within 1%, and the comparison toggle explains itself", async ({ page, request }) => {
+  test("KPIs match Search Console within 1%, and the comparison toggle explains itself", { tag: "@queue" }, async ({ page, request }) => {
     test.setTimeout(90_000);
     const email = newEmail("overview");
     await createUser(email); // Free plan: 90 days of history.

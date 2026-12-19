@@ -55,16 +55,16 @@ select tests.ok('overview: clicks, CTR, weighted position, previous period',
      from get_overview('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14')));
 select tests.ok('keywords: weighted position and upward position_change',
   (select avg_position = 4.0 and position_change = 8.0 and clicks = 35
-     from get_keywords('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14')
+     from get_keywords('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14', '2026-12-01', '2026-12-07')
     where query = 'seo tool'));
 select tests.ok('keywords: tracked keyword listed even without data',
-  exists (select 1 from get_keywords('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14')
+  exists (select 1 from get_keywords('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14', '2026-12-01', '2026-12-07')
            where query = 'tracked but unseen' and impressions = 0));
 
-update keywords set is_tracked = true where query = 'seo tool';
-select tests.ok('A can toggle tracking (whitelisted column)', (select count(*) from keywords where is_tracked) = 2);
-
 do $$ begin
+  -- Tracking goes through the server (set_keyword_tracked) so plan limits hold.
+  begin update keywords set is_tracked = true; raise exception 'FAIL: browser role changed tracking directly';
+  exception when insufficient_privilege then raise notice 'ok - tracking changes go through the server'; end;
   begin perform * from google_tokens; raise exception 'FAIL: browser role read google_tokens';
   exception when insufficient_privilege then raise notice 'ok - google_tokens unreadable from browser role'; end;
   begin update keywords set query = 'x'; raise exception 'FAIL: browser role edited a non-whitelisted column';
@@ -83,9 +83,8 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b
 select tests.ok('B cannot see A search data', (select count(*) from search_performance) = 0);
 select tests.ok('B gets nothing from A overview',
   (select count(*) from get_overview('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14') where clicks is not null) = 0);
-update keywords set is_tracked = false;  -- must silently affect 0 rows
 reset role;
-select tests.ok('B could not modify A keywords', (select count(*) from keywords where is_tracked) = 2);
+select tests.ok('A keywords unchanged', (select count(*) from keywords where is_tracked) = 1);
 
 -- ── Job queue (server) ──
 insert into sync_jobs (website_id, kind, dedupe_key) values ('20000000-0000-0000-0000-00000000000a', 'daily_sync', '2026-12-18');

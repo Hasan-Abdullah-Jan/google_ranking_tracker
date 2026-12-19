@@ -118,7 +118,16 @@ Task: build sites/[siteId]/overview, §6 and §10.
 Done when: for the same 28-day range, clicks, impressions, CTR and position match the Search Console UI within 1%.
 ```
 
-### Prompt 6: Keywords
+### Prompt 6: Keywords ✅ done (fixture mode)
+`get_keywords` (replaced) and `get_pages` filter, sort and page in SQL and return the total and a 28-day click sparkline
+for the visible rows (`20261221000000_keywords.sql`). On a 12,000-query, 480k-row site a page takes 15–110 ms
+(`supabase/bench/keywords.sql`). One change from the task: the ★ toggle does NOT write through RLS. The browser could
+then skip the plan limit by calling the API itself, so the browser grant on `is_tracked` is revoked and a server action
+calls `set_keyword_tracked`, which locks the site row and checks the limit in the same transaction. All view state is in
+the URL, and the CSV export uses it to reproduce the view (every page, up to 10,000 rows, formula-safe). The drawer
+shows the query's or page's daily chart; "which pages rank for the query" needs query×page data, which isn't stored
+(blueprint decision 5), so it waits for the opportunity engine. Starring a keyword doesn't backfill the days it was
+outside the daily top N; the plan's top-N already covers small sites.
 ```
 Task: build sites/[siteId]/keywords, §10.
 - Queries tab: server-side paging through rpc('get_keywords'), sorting, search, filters (tracked,

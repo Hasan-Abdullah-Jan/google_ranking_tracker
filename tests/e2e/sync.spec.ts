@@ -23,7 +23,7 @@ test.describe("sync engine", () => {
     expect((await request.get("/api/jobs/run")).status()).toBe(405);
   });
 
-  test("Pro imports 16 months, and a daily sync run twice changes nothing", async ({ page, request }) => {
+  test("Pro imports 16 months, and a daily sync run twice changes nothing", { tag: "@queue" }, async ({ page, request }) => {
     test.setTimeout(90_000);
     const email = newEmail("sync");
     const userId = await createUser(email);
@@ -93,7 +93,7 @@ test.describe("sync engine", () => {
     // The Overview shows the dashboard; pages not built yet summarize what was imported.
     await page.reload();
     await expect(page.getByRole("region", { name: "Key metrics" })).toBeVisible();
-    await page.goto(`/sites/${siteId}/keywords`);
+    await page.goto(`/sites/${siteId}/opportunities`);
     await expect(page.getByRole("heading", { name: "Your Google data is in" })).toBeVisible();
     await expect(page.getByText(expectedDays.toLocaleString("en-US"), { exact: true })).toBeVisible();
     await expect(page.getByRole("progressbar")).toHaveCount(0);

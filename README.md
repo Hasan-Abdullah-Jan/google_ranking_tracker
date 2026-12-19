@@ -38,7 +38,8 @@ npx supabase gen types typescript --local > lib/supabase/database.types.ts
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 End-to-end tests (Playwright, desktop 1440px and mobile 375px) run against the production build. The sign-in and onboarding tests
-run when `.env.local` points at the local Supabase stack, and are skipped otherwise:
+run when `.env.local` points at the local Supabase stack, and are skipped otherwise. Tests tagged `@queue` drain the
+shared job queue, so they run one at a time in their own project:
 ```bash
 npx playwright install chromium   # first time only
 npm run build && npm run test:e2e
@@ -51,11 +52,14 @@ psql "$TEST_DB_URL" -q -o /dev/null -v ON_ERROR_STOP=1 \
   -f supabase/migrations/20261218000000_init.sql \
   -f supabase/migrations/20261219000000_sync_engine.sql \
   -f supabase/migrations/20261220000000_dashboard.sql \
+  -f supabase/migrations/20261221000000_keywords.sql \
   -f supabase/tests/10_security_and_metrics.test.sql \
   -f supabase/tests/20_sync_engine.test.sql \
-  -f supabase/tests/30_dashboard.test.sql
+  -f supabase/tests/30_dashboard.test.sql \
+  -f supabase/tests/40_keywords.test.sql
 ```
-Use a throwaway Postgres 15+ database, never production.
+Use a throwaway Postgres 15+ database, never production. `supabase/bench/keywords.sql` seeds a 12,000-query site and
+times the Keywords page's queries (instructions at the top of the file).
 
 ## Go live: Supabase Auth and Vercel
 1. **Supabase project** (supabase.com → New project). Run `npx supabase link --project-ref <ref>` then `npx supabase db push`

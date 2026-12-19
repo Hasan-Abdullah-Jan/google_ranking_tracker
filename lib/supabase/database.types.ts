@@ -349,12 +349,15 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"contains_pattern":
+{ Args: { "p_text": string }; Returns: string
+                           },
 "get_data_start":
 { Args: { "p_website": string }; Returns: string
                            },
 "get_keywords":
-{ Args: { "p_end": string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_start": string,"p_tracked_only"?: boolean,"p_website": string }; Returns: {
-              "avg_position": number,"clicks": number,"clicks_change": number,"ctr": number,"impressions": number,"is_branded": boolean,"is_tracked": boolean,"keyword_id": number,"position_change": number,"query": string
+{ Args: { "p_branded"?: boolean,"p_desc"?: boolean,"p_end": string,"p_limit"?: number,"p_offset"?: number,"p_position"?: string,"p_prev_end": string,"p_prev_start": string,"p_search"?: string,"p_sort"?: string,"p_spark_start"?: string,"p_start": string,"p_tracked_only"?: boolean,"p_website": string }; Returns: {
+              "avg_position": number,"clicks": number,"clicks_change": number,"ctr": number,"impressions": number,"is_branded": boolean,"is_tracked": boolean,"keyword_id": number,"position_change": number,"query": string,"spark": (number)[],"total_count": number
             }[]
                            },
 "get_movers":
@@ -367,14 +370,25 @@ isOneToOne: false
               "avg_position": number,"clicks": number,"ctr": number,"impressions": number,"prev_avg_position": number,"prev_clicks": number,"prev_ctr": number,"prev_impressions": number
             }[]
                            },
+"get_pages":
+{ Args: { "p_desc"?: boolean,"p_end": string,"p_limit"?: number,"p_offset"?: number,"p_position"?: string,"p_prev_end": string,"p_prev_start": string,"p_search"?: string,"p_sort"?: string,"p_spark_start"?: string,"p_start": string,"p_website": string }; Returns: {
+              "avg_position": number,"clicks": number,"clicks_change": number,"ctr": number,"impressions": number,"page_id": number,"position_change": number,"spark": (number)[],"total_count": number,"url": string
+            }[]
+                           },
 "owns_website":
 { Args: { "p_website": string }; Returns: boolean
+                           },
+"position_bucket_matches":
+{ Args: { "p_bucket": string,"p_position": number }; Returns: boolean
                            },
 "purge_history":
 { Args: { "p_before": string,"p_website": string }; Returns: undefined
                            },
 "refresh_website_dates":
 { Args: { "p_website": string }; Returns: undefined
+                           },
+"set_keyword_tracked":
+{ Args: { "p_keyword": number,"p_limit": number,"p_tracked": boolean,"p_website": string }; Returns: string
                            },
 "sync_page_performance":
 { Args: { "p_end": string,"p_rows": Json,"p_start": string,"p_website": string }; Returns: number

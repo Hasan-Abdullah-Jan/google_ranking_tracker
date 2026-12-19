@@ -28,15 +28,19 @@ export async function loadSitePage(
   const { siteId } = await params;
   const site = await getSiteForViewer(siteId);
   if (!site) notFound();
+  if (!site.isDemo && !live) return { ready: false, site };
+  const view = resolveSiteView(site, searchParams ? await searchParams : {});
+  return view ? { ready: true, ...view } : { ready: false, site };
+}
+
+/** The selected range and comparison for a site with data; null before its first sync. Used by route handlers too. */
+export function resolveSiteView(
+  site: Site,
+  sp: Record<string, string | string[] | undefined> | URLSearchParams,
+): { site: SiteWithData; range: ResolvedRange; preset: RangePreset; comparison: Comparison } | null {
   const latest = site.latestDataDate;
-  if (!latest || (!site.isDemo && !live)) return { ready: false, site };
-  const sp = searchParams ? await searchParams : {};
-  const id = parseRange(sp.range);
-  return {
-    ready: true,
-    site: { ...site, latestDataDate: latest },
-    range: resolveRange(id, latest),
-    preset: getPreset(id),
-    comparison: parseComparison(sp.compare),
-  };
+  if (!latest) return null;
+  const get = (key: string) => (sp instanceof URLSearchParams ? sp.get(key) : sp[key]);
+  const id = parseRange(get("range"));
+  return { site: { ...site, latestDataDate: latest }, range: resolveRange(id, latest), preset: getPreset(id), comparison: parseComparison(get("compare")) };
 }

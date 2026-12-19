@@ -15,7 +15,7 @@ test.describe("onboarding", () => {
   test.skip(!LOCAL || !FIXTURES, "Needs the local Supabase stack and GSC_FIXTURES=1 in .env.local");
   test.skip(({ isMobile }) => isMobile, "Desktop only");
 
-  test("connect, add a website, pick keywords, then manage it in Settings", async ({ page }) => {
+  test("connect, add a website, pick keywords, then manage it in Settings", { tag: "@queue" }, async ({ page }) => {
     const email = newEmail("onboard");
     const userId = await createUser(email);
     await signIn(page, email);

@@ -40,7 +40,7 @@ test("date range lives in the URL and survives navigation", async ({ page, isMob
 
 test("keywords table sorts by column", async ({ page }) => {
   await page.goto("/sites/demo/keywords");
-  const header = page.getByRole("columnheader", { name: /^Clicks/ });
+  const header = page.getByRole("columnheader", { name: "Clicks", exact: true });
   await expect(header).toHaveAttribute("aria-sort", "descending");
   await header.getByRole("button").click();
   await expect(header).toHaveAttribute("aria-sort", "ascending");
