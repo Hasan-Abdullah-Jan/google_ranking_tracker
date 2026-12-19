@@ -57,6 +57,33 @@ export function resolveRange(id: RangeId, end: string): ResolvedRange {
   return { id, start, end, prevEnd: addDays(start, -1), prevStart: addDays(start, -days), days };
 }
 
+/** What the selected range is compared with. "year" is the same weekdays 52 weeks earlier, so weekly patterns line up. */
+export type Comparison = "previous" | "year";
+export const YEAR_COMPARISON_MIN_DAYS = 28;
+
+export function parseComparison(value: string | string[] | null | undefined): Comparison {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v === "year" ? "year" : "previous";
+}
+
+export type ComparisonPeriod = { mode: Comparison; start: string; end: string; label: string };
+
+/** The comparison period for a range. Year-over-year needs at least 28 days (blueprint §6); shorter ranges compare with the previous period. */
+export function resolveComparison(range: ResolvedRange, mode: Comparison): ComparisonPeriod {
+  if (mode === "year" && range.days >= YEAR_COMPARISON_MIN_DAYS) {
+    return { mode, start: addDays(range.start, -364), end: addDays(range.end, -364), label: "same period last year" };
+  }
+  const preset = getPreset(range.id);
+  return { mode: "previous", start: range.prevStart, end: range.prevEnd, label: `previous ${preset.label.replace("Last ", "")}` };
+}
+
+/** Every day from start to end, inclusive. */
+export function eachDay(start: string, end: string): string[] {
+  const days: string[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
+  return days;
+}
+
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const monthDayYear = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 

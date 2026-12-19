@@ -90,8 +90,10 @@ test.describe("sync engine", () => {
       expect(await snapshot()).toEqual(before);
     }
 
-    // The site page shows the imported numbers once the import is complete.
+    // The Overview shows the dashboard; pages not built yet summarize what was imported.
     await page.reload();
+    await expect(page.getByRole("region", { name: "Key metrics" })).toBeVisible();
+    await page.goto(`/sites/${siteId}/keywords`);
     await expect(page.getByRole("heading", { name: "Your Google data is in" })).toBeVisible();
     await expect(page.getByText(expectedDays.toLocaleString("en-US"), { exact: true })).toBeVisible();
     await expect(page.getByRole("progressbar")).toHaveCount(0);

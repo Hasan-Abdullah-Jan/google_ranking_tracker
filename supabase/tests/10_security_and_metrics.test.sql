@@ -82,7 +82,7 @@ end $$;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 select tests.ok('B cannot see A search data', (select count(*) from search_performance) = 0);
 select tests.ok('B gets nothing from A overview',
-  (select clicks is null from get_overview('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14')));
+  (select count(*) from get_overview('20000000-0000-0000-0000-00000000000a', '2026-12-08', '2026-12-14') where clicks is not null) = 0);
 update keywords set is_tracked = false;  -- must silently affect 0 rows
 reset role;
 select tests.ok('B could not modify A keywords', (select count(*) from keywords where is_tracked) = 2);

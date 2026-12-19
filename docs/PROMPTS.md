@@ -100,7 +100,13 @@ Done when: merjaanglobal.com has 16 months of data; running daily_sync twice lea
 unit tests cover the date windows, top-N selection and brand matching.
 ```
 
-### Prompt 5: Overview dashboard
+### Prompt 5: Overview dashboard ✅ done (fixture mode)
+Real sites get the full Overview as soon as the first window lands. Totals come from `get_overview`, movers from
+the new `get_movers`, both in `20261220000000_dashboard.sql`. The read functions are `security definer` with one
+ownership check up front, because RLS checked every row and made them ~20× slower (6 ms vs 123 ms on 28 days). "Last
+year" compares with the same weekdays 52 weeks earlier (364 days), only for ranges of 28 days or more, and only when
+that period is fully imported; otherwise the page says why. Playwright checks the 28-day KPIs against the fixture's
+Search Console totals (within 1%). Opportunities stay an empty state until Prompt 8.
 ```
 Task: build sites/[siteId]/overview, §6 and §10.
 - KPIs from rpc('get_overview'). The range ends at websites.latest_data_date, not today. Compare with the previous

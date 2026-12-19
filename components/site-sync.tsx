@@ -10,8 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getSyncStatus } from "@/lib/sync-status";
 
 /**
- * A real site's state while its dashboard is being built: live import progress, then a first look at the
- * imported numbers. (The full dashboard replaces the summary in Prompt 5.)
+ * A real site's state on pages that don't read its data yet: live import progress, then a first look at the
+ * imported numbers. (Keywords and Opportunities replace it in Prompts 6 and 8.)
  */
 export async function SiteSync({ site }: { site: Site }) {
   const status = await getSyncStatus(site.id);
@@ -49,8 +49,8 @@ export async function SiteSync({ site }: { site: Site }) {
       <Card className="p-5 sm:p-6">
         <h2 className="font-semibold tracking-tight">Your Google data is in</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Google data through {formatDate(latest, { withYear: true })}. Charts, comparisons and keyword tables for {site.domain} are being
-          built on top of it.
+          Google data through {formatDate(latest, { withYear: true })}. This page fills in with the next update; the Overview already
+          shows your numbers.
         </p>
         <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat label="Clicks, last 28 days" value={formatNumber(Number(overview?.clicks ?? 0))} />
@@ -68,6 +68,18 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-xl font-semibold tabular">{value}</dd>
+    </div>
+  );
+}
+
+/** Above a live dashboard: import progress while older months are still arriving, or a failed import. */
+export async function SyncBanner({ site }: { site: Site }) {
+  if (site.isDemo) return null;
+  const status = await getSyncStatus(site.id);
+  if (!status || (status.active === 0 && status.failed === 0)) return null;
+  return (
+    <div className="mb-4 lg:mb-6">
+      <SyncProgress key={JSON.stringify(status)} siteId={site.id} initial={status} devTools={devToolsEnabled()} />
     </div>
   );
 }

@@ -73,7 +73,7 @@ export function computeDelta(
   }
 
   if (flat) {
-    return { direction: "flat", sentiment: "neutral", label: format === "number" ? "0%" : "0", description: `unchanged vs ${period}` };
+    return { direction: "flat", sentiment: "neutral", label: format === "number" ? "0%" : format === "percent" ? "0 pts" : "0", description: `unchanged vs ${period}` };
   }
   const direction = change > 0 ? "up" : "down";
   // Position already encodes "better" in its arrow; other metrics are good when up unless lowerIsBetter.

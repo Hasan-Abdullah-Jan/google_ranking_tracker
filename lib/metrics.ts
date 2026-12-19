@@ -33,10 +33,21 @@ export function summarize(rows: DailyRow[]): Totals {
   };
 }
 
+/**
+ * Fills days without a row (no impressions at all) with zeros, so a period has one row per day and
+ * comparison periods line up day by day.
+ */
+export function densify(rows: DailyRow[], days: string[]): DailyRow[] {
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  return days.map((date) => byDate.get(date) ?? { date, clicks: 0, impressions: 0, position: 0 });
+}
+
 export type ChartMetric = "clicks" | "impressions" | "ctr" | "position";
 
 export function metricValue(row: DailyRow, metric: ChartMetric): number | null {
   if (metric === "ctr") return row.impressions ? row.clicks / row.impressions : null;
+  // A day without impressions has no position: leave a gap rather than plotting 0 (which would read as "rank 1").
+  if (metric === "position") return row.impressions ? row.position : null;
   return row[metric];
 }
 

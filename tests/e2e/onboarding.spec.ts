@@ -62,9 +62,9 @@ test.describe("onboarding", () => {
 
     // No pg_cron locally: the dev-only button drains the queue, and the page updates itself.
     await page.getByRole("button", { name: "Run queue now (dev)" }).click();
-    await expect(page.getByRole("heading", { name: "Your Google data is in" })).toBeVisible({ timeout: 30_000 });
+    // The Overview switches to the real dashboard as soon as the data lands.
+    await expect(page.getByRole("region", { name: "Key metrics" })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("progressbar")).toHaveCount(0);
-    await expect(page.getByText("Days of history")).toBeVisible();
 
     // What was stored: an encrypted token, tracked keywords, the queued 16-month backfill.
     const [connection] = await adminSelect<{ id: string; status: string; google_tokens: { refresh_token_enc: string } | null }>(

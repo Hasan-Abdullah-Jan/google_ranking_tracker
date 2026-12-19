@@ -50,8 +50,10 @@ psql "$TEST_DB_URL" -q -o /dev/null -v ON_ERROR_STOP=1 \
   -f supabase/tests/00_supabase_stub.sql \
   -f supabase/migrations/20261218000000_init.sql \
   -f supabase/migrations/20261219000000_sync_engine.sql \
+  -f supabase/migrations/20261220000000_dashboard.sql \
   -f supabase/tests/10_security_and_metrics.test.sql \
-  -f supabase/tests/20_sync_engine.test.sql
+  -f supabase/tests/20_sync_engine.test.sql \
+  -f supabase/tests/30_dashboard.test.sql
 ```
 Use a throwaway Postgres 15+ database, never production.
 

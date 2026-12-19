@@ -12,9 +12,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const siteId = siteIdFromPath(pathname);
-  // Keep the selected date range while moving between site pages.
-  const range = searchParams.get("range");
-  const query = range ? new URLSearchParams({ range }).toString() : "";
+  // Keep the selected date range and comparison while moving between site pages.
+  const kept = new URLSearchParams();
+  for (const key of ["range", "compare"]) {
+    const value = searchParams.get(key);
+    if (value) kept.set(key, value);
+  }
+  const query = kept.toString();
 
   const link = (item: NavItem) => {
     const active = isActive(item, pathname);

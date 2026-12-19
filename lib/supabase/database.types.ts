@@ -349,9 +349,17 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_data_start":
+{ Args: { "p_website": string }; Returns: string
+                           },
 "get_keywords":
 { Args: { "p_end": string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_start": string,"p_tracked_only"?: boolean,"p_website": string }; Returns: {
               "avg_position": number,"clicks": number,"clicks_change": number,"ctr": number,"impressions": number,"is_branded": boolean,"is_tracked": boolean,"keyword_id": number,"position_change": number,"query": string
+            }[]
+                           },
+"get_movers":
+{ Args: { "p_end": string,"p_limit"?: number,"p_prev_end": string,"p_prev_start": string,"p_start": string,"p_website": string }; Returns: {
+              "clicks": number,"clicks_change": number,"is_branded": boolean,"is_tracked": boolean,"keyword_id": number,"prev_clicks": number,"query": string
             }[]
                            },
 "get_overview":
