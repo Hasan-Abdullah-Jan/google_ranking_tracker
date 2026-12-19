@@ -1,5 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
-import { LOCAL, adminSelect, createUser, newEmail, readEmail } from "./supabase";
+import { expect, test } from "@playwright/test";
+import { pacificToday } from "@/lib/gsc-dates";
+import { backfillPlan } from "@/lib/jobs/plan";
+import { PLANS } from "@/lib/plans";
+import { LOCAL, adminSelect, createUser, newEmail, signIn } from "./supabase";
 
 /**
  * Connect Google → pick a property → choose keywords → dashboard, then manage it in Settings. Runs against the
@@ -54,7 +57,14 @@ test.describe("onboarding", () => {
     await page.getByRole("button", { name: "Go to my dashboard" }).click();
 
     await expect(page).toHaveURL(new RegExp(`/sites/${siteId}/overview$`));
-    await expect(page.getByText("Your first sync is on its way")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Importing your Search Console data" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "History import" })).toBeVisible();
+
+    // No pg_cron locally: the dev-only button drains the queue, and the page updates itself.
+    await page.getByRole("button", { name: "Run queue now (dev)" }).click();
+    await expect(page.getByRole("heading", { name: "Your Google data is in" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("progressbar")).toHaveCount(0);
+    await expect(page.getByText("Days of history")).toBeVisible();
 
     // What was stored: an encrypted token, tracked keywords, the queued 16-month backfill.
     const [connection] = await adminSelect<{ id: string; status: string; google_tokens: { refresh_token_enc: string } | null }>(
@@ -67,16 +77,16 @@ test.describe("onboarding", () => {
 
     const keywords = await adminSelect<{ query: string; is_tracked: boolean; is_branded: boolean }>(
       "keywords",
-      `website_id=eq.${siteId}&select=query,is_tracked,is_branded`,
+      `website_id=eq.${siteId}&is_tracked=is.true&select=query,is_tracked,is_branded`,
     );
     expect(keywords).toHaveLength(10);
-    expect(keywords.every((k) => k.is_tracked)).toBe(true);
     expect(keywords.map((k) => k.query)).toContain("matcha starter kit");
     expect(keywords.map((k) => k.query)).not.toContain(firstQuery);
 
+    // Free keeps 90 days, so only those are imported.
     const jobs = await adminSelect<{ kind: string; status: string }>("sync_jobs", `website_id=eq.${siteId}&select=kind,status`);
-    expect(jobs.length).toBeGreaterThanOrEqual(16);
-    expect(jobs.every((j) => j.kind === "backfill" && j.status === "queued")).toBe(true);
+    expect(jobs).toHaveLength(backfillPlan(pacificToday(), PLANS.free.historyDays).length);
+    expect(jobs.every((j) => j.kind === "backfill" && j.status === "done")).toBe(true);
 
     // The Free plan has one website: the picker says so instead of letting a second one through.
     await page.goto("/onboarding");
@@ -123,12 +133,3 @@ test.describe("onboarding", () => {
     await expect(page).toHaveURL(/\/onboarding$/);
   });
 });
-
-async function signIn(page: Page, email: string) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  const { code } = await readEmail(email);
-  await page.getByLabel("Sign-in code").fill(code);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}

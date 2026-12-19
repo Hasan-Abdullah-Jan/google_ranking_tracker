@@ -64,7 +64,7 @@ export type KeywordSuggestion = { query: string; clicks: number; impressions: nu
 /** Top searches of the last 28 days, live from Search Console, for the "pick keywords to track" step. */
 export async function suggestKeywords(connectionId: string, siteUrl: string, limit = 25): Promise<KeywordSuggestion[]> {
   const end = addDays(pacificToday(), -1);
-  const rows = await searchAnalytics(await getAccessToken(connectionId), siteUrl, {
+  const { rows } = await searchAnalytics(await getAccessToken(connectionId), siteUrl, {
     startDate: addDays(end, -27),
     endDate: end,
     dimensions: ["query"],

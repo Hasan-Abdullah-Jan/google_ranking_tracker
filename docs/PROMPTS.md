@@ -78,7 +78,13 @@ Done when: I can connect merjaanglobal.com's Google account and see its property
 google_tokens contains only ciphertext.
 ```
 
-### Prompt 4: Job queue and data sync
+### Prompt 4: Job queue and data sync ✅ done (fixture mode)
+Each sync window is written by one SQL function per table (`20261219000000_sync_engine.sql`), which replaces that
+window in a single transaction: idempotent, and readers never see half a window. The backfill is cut to the plan's
+history (Free: 90 days, 4 windows; Pro: 16 months, 17 windows). Fixture data is generated, not stored as JSON: it
+is deterministic and always ends yesterday. Verified with Playwright through `/api/jobs/run`: Pro imports 480 days,
+and two daily syncs leave every row count unchanged. Real sites show import progress and a first summary; the
+full dashboard is Prompt 5. Enqueuing `recommendations` and `audit` after the backfill waits for Prompts 6–7.
 ```
 Task: build the sync engine, §5 and §4.3–4.4.
 - lib/google/gsc.ts: searchAnalytics() exactly as in §4.3, plus listSites and listSitemaps. GSC_FIXTURES=1 reads

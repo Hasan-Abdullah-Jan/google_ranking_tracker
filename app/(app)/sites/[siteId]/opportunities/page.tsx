@@ -6,7 +6,7 @@ import { PageContainer, PageHeader } from "@/components/page-header";
 import { getOpportunities } from "@/lib/demo/data";
 import { formatNumber } from "@/lib/format";
 import { loadSitePage } from "@/lib/site-page";
-import { SyncPending } from "@/components/sync-pending";
+import { SiteSync } from "@/components/site-sync";
 
 export const metadata = { title: "Opportunities" };
 
@@ -27,7 +27,7 @@ async function Opportunities(props: PageProps<"/sites/[siteId]/opportunities">) 
     return (
       <>
         <PageHeader title="Opportunities" description="Ranked actions that win you more clicks, estimated from your own data." />
-        <SyncPending site={page.site} />
+        <SiteSync site={page.site} />
       </>
     );
   }

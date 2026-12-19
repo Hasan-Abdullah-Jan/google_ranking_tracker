@@ -20,6 +20,11 @@ npm run dev
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (see `.env.example`).
 Add `TOKEN_ENCRYPTION_KEY` (any 32 random bytes, base64) and `GSC_FIXTURES=1` to try the Google connection without a
 Google Cloud project: "Connect Google Search Console" then attaches a sample account with three properties.
+There is no pg_cron locally, so imports wait in the queue: press **Run queue now (dev)** on the site page, or call the
+worker like cron does (set `CRON_SECRET` in `.env.local` first):
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/jobs/run
+```
 Sign-in emails land in Mailpit at http://127.0.0.1:54324. Without Supabase configured, the landing page and the demo
 (http://localhost:3000/demo) still work and everyone is treated as signed out.
 
@@ -44,7 +49,9 @@ npm run build && npm run test:e2e
 psql "$TEST_DB_URL" -q -o /dev/null -v ON_ERROR_STOP=1 \
   -f supabase/tests/00_supabase_stub.sql \
   -f supabase/migrations/20261218000000_init.sql \
-  -f supabase/tests/10_security_and_metrics.test.sql
+  -f supabase/migrations/20261219000000_sync_engine.sql \
+  -f supabase/tests/10_security_and_metrics.test.sql \
+  -f supabase/tests/20_sync_engine.test.sql
 ```
 Use a throwaway Postgres 15+ database, never production.
 
@@ -80,4 +87,8 @@ Use a throwaway Postgres 15+ database, never production.
 - **Google tokens.** Refresh tokens are encrypted (`lib/crypto.ts`) and live in `google_tokens`, which has no RLS
   policies, so only server code with the secret key can read them. Access tokens are fetched per job and never stored.
   Onboarding never trusts the form: the chosen property must be in the list Google returns for that connection.
+- **Sync engine.** `sync_jobs` is the queue; `/api/jobs/run` (Bearer `CRON_SECRET`) claims 3 jobs at a time and stops
+  claiming new ones after about 20 s, so every run ends inside its 60 s limit. Failures back off 2, 4, 8 and 16 minutes, then
+  fail; revoked Google access fails at once. Each window is replaced by SQL functions in one transaction, so any job can
+  safely run again. The pure decisions (date windows, top-N, chunks, retries) live in `lib/jobs/plan.ts`.
 - **Plans** come only from `lib/plans.ts`; pricing pages and Billing derive their feature lists from the limits there.

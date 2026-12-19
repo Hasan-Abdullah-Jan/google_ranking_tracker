@@ -1,4 +1,5 @@
 import { loadEnvConfig } from "@next/env";
+import type { Page } from "@playwright/test";
 
 /** Helpers for e2e tests against the local Supabase stack (`npx supabase start`) and its Mailpit inbox. */
 loadEnvConfig(process.cwd());
@@ -8,6 +9,31 @@ const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 export const LOCAL = Boolean(SUPABASE_URL && SECRET_KEY && /127\.0\.0\.1|localhost/.test(SUPABASE_URL));
 
 export const newEmail = (tag: string) => `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+
+const adminHeaders = () => ({ apikey: SECRET_KEY!, Authorization: `Bearer ${SECRET_KEY}`, "Content-Type": "application/json" });
+
+/** Row count with the secret key (bypasses RLS). */
+export async function adminCount(table: string, query: string): Promise<number> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { method: "HEAD", headers: { ...adminHeaders(), Prefer: "count=exact" } });
+  if (!res.ok) throw new Error(`count ${table} failed: ${res.status}`);
+  return Number(res.headers.get("content-range")?.split("/")[1]);
+}
+
+/** Inserts or updates rows with the secret key: test setup only. */
+export async function adminWrite(method: "POST" | "PATCH", table: string, query: string, body: object): Promise<void> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { method, headers: adminHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`${method} ${table} failed: ${res.status} ${await res.text()}`);
+}
+
+/** Signs in through the UI with the emailed 6-digit code. */
+export async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  const { code } = await readEmail(email);
+  await page.getByLabel("Sign-in code").fill(code);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
 
 /** Reads rows with the secret key (bypasses RLS): for asserting what the app stored. */
 export async function adminSelect<T>(table: string, query: string): Promise<T[]> {

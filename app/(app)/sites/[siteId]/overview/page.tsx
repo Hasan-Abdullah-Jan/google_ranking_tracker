@@ -12,7 +12,7 @@ import { getDailyPerformance, getKeywords, getOpportunities } from "@/lib/demo/d
 import { formatNumber } from "@/lib/format";
 import { summarize } from "@/lib/metrics";
 import { loadSitePage } from "@/lib/site-page";
-import { SyncPending } from "@/components/sync-pending";
+import { SiteSync } from "@/components/site-sync";
 
 export const metadata = { title: "Overview" };
 
@@ -40,7 +40,7 @@ async function Overview(props: PageProps<"/sites/[siteId]/overview">) {
     return (
       <>
         <PageHeader title="Overview" description={`How ${page.site.domain} performs on Google search.`} />
-        <SyncPending site={page.site} />
+        <SiteSync site={page.site} />
       </>
     );
   }

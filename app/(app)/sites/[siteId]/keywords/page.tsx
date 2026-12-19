@@ -5,7 +5,7 @@ import { KeywordsTable } from "@/components/keywords-table";
 import { PageContainer, PageHeader } from "@/components/page-header";
 import { getKeywords } from "@/lib/demo/data";
 import { loadSitePage } from "@/lib/site-page";
-import { SyncPending } from "@/components/sync-pending";
+import { SiteSync } from "@/components/site-sync";
 
 export const metadata = { title: "Keywords" };
 
@@ -26,7 +26,7 @@ export default function KeywordsPage(props: PageProps<"/sites/[siteId]/keywords"
 // Demo rows until Prompt 6 pages through rpc('get_keywords').
 async function Keywords(props: PageProps<"/sites/[siteId]/keywords">) {
   const page = await loadSitePage(props);
-  if (!page.ready) return <SyncPending site={page.site} />;
+  if (!page.ready) return <SiteSync site={page.site} />;
   return (
     <Card className="overflow-hidden py-1">
       <KeywordsTable rows={getKeywords()} />

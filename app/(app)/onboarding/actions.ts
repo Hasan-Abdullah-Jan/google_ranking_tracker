@@ -74,7 +74,7 @@ export async function addWebsite(_prev: FormState, formData: FormData): Promise<
     .single();
   if (error) return { status: "error", message: "We couldn't add that website. Please try again." };
 
-  await enqueueBackfill(website.id);
+  await enqueueBackfill(website.id, PLANS[plan].historyDays);
   redirect(`/onboarding/${website.id}`);
 }
 
@@ -123,6 +123,15 @@ export async function finishSetup(websiteId: string, _prev: FormState, formData:
         { onConflict: "website_id,query" },
       );
     if (error) return { status: "error", message: "We couldn't save your keywords. Please try again." };
+
+    // History windows imported before these picks kept only each day's top queries. Import them again so every
+    // tracked keyword gets its full history (re-running a window is idempotent).
+    await createAdminClient()
+      .from("sync_jobs")
+      .update({ status: "queued", attempts: 0, run_after: new Date().toISOString(), last_error: null })
+      .eq("website_id", websiteId)
+      .eq("kind", "backfill")
+      .eq("status", "done");
   }
   redirect(`/sites/${websiteId}/overview`);
 }

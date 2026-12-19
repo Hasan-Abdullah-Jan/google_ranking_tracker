@@ -362,6 +362,21 @@ isOneToOne: false
 "owns_website":
 { Args: { "p_website": string }; Returns: boolean
                            },
+"purge_history":
+{ Args: { "p_before": string,"p_website": string }; Returns: undefined
+                           },
+"refresh_website_dates":
+{ Args: { "p_website": string }; Returns: undefined
+                           },
+"sync_page_performance":
+{ Args: { "p_end": string,"p_rows": Json,"p_start": string,"p_website": string }; Returns: number
+                           },
+"sync_query_performance":
+{ Args: { "p_end": string,"p_rows": Json,"p_start": string,"p_website": string }; Returns: number
+                           },
+"sync_site_totals":
+{ Args: { "p_end": string,"p_rows": Json,"p_start": string,"p_website": string }; Returns: number
+                           },
 "user_plan":
 { Args: { "p_user": string }; Returns: Database["public"]['Enums']["plan_tier"]
                            }
