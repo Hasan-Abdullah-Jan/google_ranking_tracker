@@ -58,7 +58,12 @@ Task: wire up Supabase and authentication, and build the public pages.
 Done when: sign up → land in /onboarding on the Vercel URL; logged-out users can't reach app routes; landing Lighthouse ≥ 95.
 ```
 
-### Prompt 3: Google connect (OAuth)
+### Prompt 3: Google connect (OAuth) ✅ done (fixture mode)
+Built and tested end to end with `GSC_FIXTURES=1`, where "Connect" attaches a sample Search Console account
+(`lib/google/fixtures`) instead of opening Google. Fixture mode is ignored on Vercel production. Tokens are AES-256-GCM
+(`v1:` ciphertext only, checked by Playwright). Onboarding queues the 16-month backfill as `sync_jobs` rows; Prompt 4
+runs them. Disconnecting pauses websites; reconnecting the same Google account resumes them.
+The "connect a real site" check needs a Google Cloud OAuth client (README → Go live, step 6).
 ```
 Task: build the Search Console connection, §4.1–4.2.
 - lib/crypto.ts: AES-256-GCM encrypt/decrypt using TOKEN_ENCRYPTION_KEY, format v1:iv:tag:ciphertext (base64).

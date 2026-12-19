@@ -1,22 +1,16 @@
-import { loadEnvConfig } from "@next/env";
 import { expect, test } from "@playwright/test";
+import { LOCAL, createUser, newEmail, readEmail } from "./supabase";
 
 /**
  * Sign-up / sign-in against the local Supabase stack (`npx supabase start`). Emails are read from its
  * Mailpit inbox. Skipped when Supabase isn't configured in .env.local.
  */
-loadEnvConfig(process.cwd());
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
-const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
-const LOCAL = Boolean(SUPABASE_URL && SECRET_KEY && /127\.0\.0\.1|localhost/.test(SUPABASE_URL));
 
 test.describe("auth", () => {
   test.skip(!LOCAL, "Needs the local Supabase stack (npx supabase start) and .env.local");
   // One project is enough: these tests exercise the server, not the layout.
   test.skip(({ isMobile }) => isMobile, "Desktop only");
 
-  const newEmail = (tag: string) => `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
   test("sign up with the emailed code lands on onboarding; sign out locks the app again", async ({ page }) => {
     const email = newEmail("signup");
@@ -105,29 +99,3 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/login\?error=link_expired$/);
   });
 });
-
-async function createUser(email: string) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
-    method: "POST",
-    headers: { apikey: SECRET_KEY!, Authorization: `Bearer ${SECRET_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, email_confirm: true }),
-  });
-  if (!res.ok) throw new Error(`createUser failed: ${res.status} ${await res.text()}`);
-}
-
-/** Polls Mailpit for the newest email to `email` and pulls out the 6-digit code and the sign-in link. */
-async function readEmail(email: string): Promise<{ code: string; link: string }> {
-  for (let i = 0; i < 40; i++) {
-    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}&limit=1`);
-    const { messages } = (await res.json()) as { messages: { ID: string }[] };
-    if (messages?.length) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string; Text: string };
-      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1];
-      const link = /href="([^"]*\/auth\/confirm[^"]*)"/.exec(msg.HTML)?.[1]?.replaceAll("&amp;", "&");
-      if (code && link) return { code, link };
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`No sign-in email for ${email}`);
-}
-

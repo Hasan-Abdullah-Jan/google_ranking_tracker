@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { requireSupabasePublicEnv } from "@/lib/env";
@@ -11,6 +12,9 @@ import type { Database } from "./database.types";
 export async function createClient() {
   const { url, key } = requireSupabasePublicEnv();
   const cookieStore = await cookies();
+  // supabase-js checks token expiry with Date.now(); io() tells Next that request-time work follows, so
+  // prerendering (including instant-navigation validation) stops here instead of capturing a timestamp.
+  await io();
   return createServerClient<Database>(url, key, {
     cookies: {
       getAll: () => cookieStore.getAll(),
